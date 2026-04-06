@@ -209,3 +209,5 @@ __marimo__/
 #added by shahab
 ZscalerRootCertificate.pem
 .env
+shahab_git_personal*
+shahab_git_personal.pub

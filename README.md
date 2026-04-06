@@ -1,9 +1,9 @@
 
- docker run -it --entrypoint sh agenticai
+**Note**:
+This repo is cloned originally from: https://github.com/https-deeplearning-ai/agentic-ai-public/tree/main
 
- docker run -p 8000:8000   agenticai   
 
-
+ 
 # Reflective Research Agent (FastAPI + Postgres, single container)
 
 A FastAPI web app that plans a research workflow, runs tool-using agents (Tavily, arXiv, Wikipedia), and stores task state/results in Postgres.
@@ -211,6 +211,13 @@ TAVILY_API_KEY=your-tavily-api-key
   ```
 
 ---
+```bash
+docker run -it --entrypoint sh agenticai
+
+docker run -p 8000:8000   agenticai   
+```
+
+--
 
 1. **Upgrade certifi and set up the custom certificate**:
   ```bash
