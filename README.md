@@ -2,6 +2,10 @@
 **Note**:
 This repo is cloned originally from: https://github.com/https-deeplearning-ai/agentic-ai-public/tree/main
 
+# Objective
+
+This project implements an agentic ai where one agent does whole research on behalf of the user for give request.
+
 
  
 # Reflective Research Agent (FastAPI + Postgres, single container)

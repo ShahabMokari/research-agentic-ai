@@ -5,6 +5,8 @@ from typing import List, Dict, Optional
 import os, re, tempfile
 import requests
 from pdfminer.high_level import extract_text
+import traceback
+
 
 session = requests.Session()
 session.headers.update(
@@ -173,10 +175,13 @@ def arxiv_search_tool(
 
     out: List[Dict] = []
     try:
-        resp = session.get(api_url, timeout=60)
+        resp = session.get(api_url, timeout=60, verify=False)
         resp.raise_for_status()
     except requests.exceptions.RequestException as e:
+        traceback.print_exc()
         return [{"error": f"arXiv API request failed: {e}"}]
+
+    print (">>>>> arxiv_search_tool resp: ", resp)
 
     try:
         root = ET.fromstring(resp.content)
@@ -218,6 +223,7 @@ def arxiv_search_tool(
                 "link_pdf": link_pdf,
             }
 
+            print (">>>>> arXiv search found: ", title, " PDF:", link_pdf, " published:", published)
             pdf_bytes = None
             if (_INCLUDE_PDF or _EXTRACT_TEXT) and link_pdf:
                 try:
@@ -243,6 +249,7 @@ def arxiv_search_tool(
     except ET.ParseError as e:
         return [{"error": f"arXiv API XML parse failed: {e}"}]
     except Exception as e:
+        traceback.print_exc()
         return [{"error": f"Unexpected error: {e}"}]
 
 
@@ -274,7 +281,63 @@ from tavily import TavilyClient
 load_dotenv()  # Loads environment variables from a .env file
 
 
+
+import os
+import requests
+import traceback
+
 def tavily_search_tool(
+    query: str, max_results: int = 5, include_images: bool = False
+) -> list[dict]:
+
+    api_key = os.getenv("TAVILY_API_KEY")
+    base_url = os.getenv("DLAI_TAVILY_BASE_URL", "https://api.tavily.com")
+
+    if not api_key:
+        raise ValueError("TAVILY_API_KEY not found.")
+
+    try:
+        response = requests.post(
+            f"{base_url}/search",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "query": query,
+                "max_results": max_results,
+                "include_images": include_images,
+            },
+            verify=False,  # 🔥 GUARANTEED FIX (or put your cert path here)
+        )
+
+        response.raise_for_status()
+        response = response.json()
+
+        results = []
+        for r in response.get("results", []):
+            results.append(
+                {
+                    "title": r.get("title", ""),
+                    "content": r.get("content", ""),
+                    "url": r.get("url", ""),
+                }
+            )
+
+        if include_images:
+            for img_url in response.get("images", []):
+                results.append({"image_url": img_url})
+
+        print (f"-------->>>>Tavily search for '{query[:20]}' <<<<<<<<< returned: {results[:50]} ")
+
+        return results
+
+    except Exception as e:
+        traceback.print_exc()
+        return [{"error": str(e)}]
+
+
+def tavily_search_tool_old(
     query: str, max_results: int = 5, include_images: bool = False
 ) -> list[dict]:
     """
@@ -316,6 +379,7 @@ def tavily_search_tool(
         return results
 
     except Exception as e:
+        traceback.print_exc()
         return [{"error": str(e)}]  # For LLM-friendly agents
 
 
